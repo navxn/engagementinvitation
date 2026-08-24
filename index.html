@@ -887,18 +887,23 @@ document.querySelectorAll('.flower-sep, .divider').forEach(el =>
     }).catch(() => {});
   };
 
-  /* ONE clean first-gesture hook: pointerup = a completed tap.
-     A scroll swipe ends in pointercancel instead of pointerup, so
-     scrolling neither starts the music nor spends the chance — the
-     first clean tap will. Stays attached until a play() succeeds,
-     so a rejected attempt simply waits for the next tap. */
-  const onFirstTap = e => {
-    if (btn.contains(e.target)) return;         /* the button speaks for itself */
+  /* first-gesture hooks: the guest's FIRST SCROLL starts the tune —
+     and a swipe's finger-lift or a clean tap works too. Every attempt
+     goes through play()'s Promise: a browser that refuses sound on a
+     scroll-only gesture just stays silent and keeps the hooks armed,
+     so the very next swipe or tap starts it. No chance is ever spent. */
+  const tryStart = e => {
+    if (e && e.target instanceof Node && btn.contains(e.target)) return;  /* the button speaks for itself */
     if (muted) { detach(); return; }
     if (music.paused) playFade(FADE_IN);
   };
-  const detach = () => document.removeEventListener('pointerup', onFirstTap, true);
-  document.addEventListener('pointerup', onFirstTap, true);
+  const ARM = [
+    [window,   'scroll'],     /* the page starts moving       */
+    [document, 'touchend'],   /* finger lifts after a swipe   */
+    [document, 'pointerup']   /* a completed tap              */
+  ];
+  const detach = () => ARM.forEach(([t, ev]) => t.removeEventListener(ev, tryStart, true));
+  ARM.forEach(([t, ev]) => t.addEventListener(ev, tryStart, { capture: true, passive: true }));
 
   btn.addEventListener('click', () => {
     if (muted || music.paused) {
