@@ -175,61 +175,27 @@ body{
 .btn:active{transform:scale(.95)}
 .reveal.done .sign:hover{transform:scale(1.04)}
 
-/* --------------- tap-to-edit mode --------------- */
-.edit-fab{
-  position:fixed; right:16px; bottom:16px; z-index:30;
+/* --------------- background music --------------- */
+.music-fab{
+  position:fixed; left:16px; bottom:16px; z-index:30;
   width:46px; height:46px; border-radius:50%;
   border:1px solid var(--gold-soft);
   background:rgba(251,244,232,.94);
-  color:var(--gold); font-size:1.05rem; line-height:1;
+  color:var(--gold); font-size:1.15rem; line-height:1;
   cursor:pointer;
   box-shadow:0 4px 16px rgba(90,66,49,.2);
   transition:transform .25s ease, color .25s ease;
 }
-.edit-fab:hover{transform:scale(1.1); color:var(--rose)}
-.edit-fab:focus-visible{outline:2px solid var(--rose); outline-offset:3px}
-.edit-bar{
-  position:fixed; left:50%; bottom:16px; z-index:29;
-  transform:translate(-50%,180%);
-  display:flex; align-items:center; gap:10px;
-  background:rgba(251,244,232,.96);
-  border:1px solid var(--gold-soft); border-radius:999px;
-  padding:.55em .7em .55em 1.1em;
-  font-size:.72rem; letter-spacing:.06em; color:var(--ink);
-  box-shadow:0 4px 16px rgba(90,66,49,.2);
-  transition:transform .35s ease;
-  max-width:92vw;
-}
-body.editing .edit-bar{transform:translate(-50%,0)}
-.edit-bar button{
-  font-family:'Jost',sans-serif;
-  font-size:.7rem; letter-spacing:.12em; text-transform:uppercase;
-  border-radius:999px; padding:.6em 1.1em; cursor:pointer;
-  transition:background .2s ease;
-}
-.edit-bar .save{background:var(--rose); color:var(--ivory); border:1px solid var(--rose)}
-.edit-bar .save:hover{background:#8f2856}
-.edit-bar .undo{background:transparent; color:var(--gold); border:var(--hairline)}
-.edit-bar .undo:hover{background:rgba(201,171,107,.15)}
-body.editing [contenteditable="true"]{
-  outline:1.5px dashed var(--pink); outline-offset:5px;
-  border-radius:4px; cursor:text;
-}
-body.editing [contenteditable="true"]:empty{
-  display:inline-block; min-width:8ch; min-height:1.1em;
-}
-body.editing [contenteditable="true"]:focus{outline-style:solid}
-
-main{
-  max-width:620px;
-  margin:0 auto;
-  padding:0 clamp(28px, 9vw, 56px);
+.music-fab:hover{transform:scale(1.1)}
+.music-fab:focus-visible{outline:2px solid var(--rose); outline-offset:3px}
+.music-fab.playing{color:var(--rose)}
+.music-fab.muted::after{
+  content:''; position:absolute;
+  left:11px; right:11px; top:50%; height:1.5px;
+  background:currentColor;
+  transform:rotate(-40deg);
 }
 
-section{
-  min-height:auto;
-  padding:clamp(48px,9vh,84px) 0;
-}
 
 /* --------------- type roles --------------- */
 .eyebrow{
@@ -346,6 +312,11 @@ section{
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:0;
+  background:rgba(251,244,232,.72);
+  border:1px solid rgba(169,132,60,.5);
+  border-radius:16px;
+  padding:30px 10px;
+  box-shadow:0 10px 28px -22px rgba(90,66,49,.4);
 }
 .day-cell{padding:0 18px}
 .day-cell + .day-cell{border-left:var(--hairline)}
@@ -355,8 +326,9 @@ section{
 }
 .day-cell .big{
   font-family:'Cormorant Garamond',serif;
-  font-size:clamp(1.2rem, 4vw, 1.5rem);
-  font-weight:500;
+  font-size:clamp(1.4rem, 5vw, 1.8rem);
+  font-weight:600;
+  color:var(--rose);
   line-height:1.35;
 }
 .day-cell .note{
@@ -364,7 +336,7 @@ section{
   font-family:'Cormorant Garamond',serif; color:rgba(90,66,49,.8);
 }
 @media (max-width:430px){
-  .day-grid{grid-template-columns:1fr; gap:28px}
+  .day-grid{grid-template-columns:1fr; gap:28px; padding:28px 14px}
   .day-cell + .day-cell{border-left:none; border-top:var(--hairline); padding-top:28px}
 }
 
@@ -471,12 +443,9 @@ section{
 <div class="backdrop" id="backdrop" aria-hidden="true"><div class="backdrop-img"></div></div>
 <div class="petal-layer" id="petalLayer" aria-hidden="true"></div>
 
-<button class="edit-fab" id="editFab" type="button" title="Edit the text" aria-label="Edit invitation text">✎</button>
-<div class="edit-bar" role="toolbar" aria-label="Editing tools">
-  <span>Tap any text &amp; type</span>
-  <button class="save" id="saveBtn" type="button">Download copy</button>
-  <button class="undo" id="cancelBtn" type="button">Undo</button>
-</div>
+<audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
+<button class="music-fab muted" id="musicFab" type="button" title="Play music" aria-label="Toggle background music">♪</button>
+
 
 <main>
 
@@ -676,49 +645,52 @@ document.querySelectorAll('.flower-sep, .divider').forEach(el =>
   el.addEventListener('click', e => petalBurst(e.clientX, e.clientY))
 );
 
-/* ---- tap-to-edit mode: click ✎, edit any text, download your copy ---- */
-const EDIT_IDS = ['name1','name2','inviteLine',
-  'parents1Label','parents1Names','parents1House',
-  'parents2Label','parents2Names','parents2House',
-  'dayLabel','dateText','timeText','timeNote','venueName','venuePlace',
-  'closingLine','signature','footerLine'];
+/* ---- background music: starts softly on first touch, ♪ button mutes ---- */
+const music = document.getElementById('bgMusic');
+const musicFab = document.getElementById('musicFab');
+let musicOn = false, musicStarted = false, fadeTimer = null;
 
-const fab = document.getElementById('editFab');
-fab.addEventListener('click', () => {
-  const on = !document.body.classList.contains('editing');
-  document.body.classList.toggle('editing', on);
-  EDIT_IDS.forEach(id => {
-    const el = document.getElementById(id);
-    if (on) el.setAttribute('contenteditable', 'true');
-    else el.removeAttribute('contenteditable');
-  });
-  fab.textContent = on ? '✕' : '✎';
-  fab.title = on ? 'Close editing' : 'Edit the text';
+function musicSync() {
+  musicFab.classList.toggle('playing', musicOn);
+  musicFab.classList.toggle('muted', !musicOn);
+  musicFab.title = musicOn ? 'Mute music' : 'Play music';
+}
+function musicFade(target, done) {
+  clearInterval(fadeTimer);
+  fadeTimer = setInterval(() => {
+    const v = music.volume;
+    if (Math.abs(v - target) < 0.05) {
+      music.volume = target; clearInterval(fadeTimer);
+      if (done) done();
+    } else {
+      music.volume = v + (target > v ? 0.05 : -0.05);
+    }
+  }, 90);
+}
+function musicPlay() {
+  music.play().then(() => {
+    musicOn = true; musicStarted = true; musicSync();
+    musicFade(0.55);
+  }).catch(() => { musicOn = false; musicSync(); });
+}
+function musicStop() {
+  musicOn = false; musicSync();
+  musicFade(0, () => music.pause());
+}
+musicFab.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (musicOn) musicStop(); else musicPlay();
 });
+/* browsers only allow sound after a user gesture — begin on the first touch */
+function musicFirstGesture() {
+  removeEventListener('pointerdown', musicFirstGesture);
+  removeEventListener('keydown', musicFirstGesture);
+  if (!musicStarted) { music.volume = 0; musicPlay(); }
+}
+addEventListener('pointerdown', musicFirstGesture);
+addEventListener('keydown', musicFirstGesture);
 
-document.getElementById('cancelBtn').addEventListener('click', () => location.reload());
 
-document.getElementById('saveBtn').addEventListener('click', () => {
-  // pull the edited text back into the settings
-  EDIT_IDS.forEach(id => { INVITE[id] = document.getElementById(id).textContent.trim(); });
-  document.getElementById('cfg').textContent =
-    '\nconst INVITE = ' + JSON.stringify(INVITE, null, 2) + ';\n';
-
-  // serialize a clean copy of the page
-  const clone = document.documentElement.cloneNode(true);
-  clone.querySelectorAll('.petal, .burst-petal').forEach(n => n.remove());
-  clone.querySelectorAll('[contenteditable]').forEach(n => n.removeAttribute('contenteditable'));
-  clone.querySelectorAll('.in, .done').forEach(n => n.classList.remove('in', 'done'));
-  const bodyC = clone.querySelector('body'); if (bodyC) bodyC.classList.remove('editing');
-  const bdC = clone.querySelector('#backdrop'); if (bdC) bdC.removeAttribute('style');
-  const fabC = clone.querySelector('#editFab'); if (fabC) { fabC.textContent = '✎'; fabC.title = 'Edit the text'; }
-
-  const html = '<!DOCTYPE html>\n' + clone.outerHTML;
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-  a.download = 'wedding-invitation.html';
-  document.body.appendChild(a); a.click(); a.remove();
-});
 </script>
 </body>
 </html>
