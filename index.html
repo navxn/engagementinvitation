@@ -8,18 +8,19 @@
 <meta name="theme-color" content="#a93267">
 
 <!-- ============================================================
-     🔗 LINK PREVIEW (WhatsApp / social). These three url lines
-     must match your live site address exactly.
+     🔗 LINK PREVIEW (WhatsApp / social). If your GitHub repo is
+     named something other than nimishawedsrijul.github.io, replace
+     that address in the THREE url lines below with your own.
 ============================================================ -->
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://navxn.github.io/engagementinvitation/">
+<meta property="og:url" content="https://nimishawedsrijul.github.io">
 <meta property="og:title" content="Dr. Nimisha Suresh & Dr. Rijul Padmanabhan — Engagement Invitation">
 <meta property="og:description" content="Join us on Saturday, 12th September 2026, 11:50 AM at Prasanthi Hotel, Beach Road, Kollam. Tap to open the invitation.">
-<meta property="og:image" content="https://navxn.github.io/engagementinvitation/invite-preview.jpg">
+<meta property="og:image" content="https://nimishawedsrijul.github.io/invite-preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://navxn.github.io/engagementinvitation/invite-preview.jpg">
+<meta name="twitter:image" content="https://nimishawedsrijul.github.io/invite-preview.jpg">
 
 <!-- ============================================================
      ✏️  EDIT YOUR INVITATION HERE — this is the ONLY part you
@@ -108,6 +109,14 @@ body{
   letter-spacing:.02em;
 }
 
+
+/* ---------- public-view hardening: invitation is display-only ---------- */
+html, body, main, section, article, div, p, span, h1, h2, h3, h4, h5, h6,
+strong, em, small, a, button, img, svg, figure, figcaption {
+  -webkit-user-modify: read-only !important;
+  user-modify: read-only !important;
+}
+
 /* The uploaded template as a fixed, full-bleed backdrop.
    Outer layer drifts with scroll (parallax); inner layer slowly breathes. */
 .backdrop{
@@ -175,27 +184,17 @@ body{
 .btn:active{transform:scale(.95)}
 .reveal.done .sign:hover{transform:scale(1.04)}
 
-/* --------------- background music --------------- */
-.music-fab{
-  position:fixed; left:16px; bottom:16px; z-index:30;
-  width:46px; height:46px; border-radius:50%;
-  border:1px solid var(--gold-soft);
-  background:rgba(251,244,232,.94);
-  color:var(--gold); font-size:1.15rem; line-height:1;
-  cursor:pointer;
-  box-shadow:0 4px 16px rgba(90,66,49,.2);
-  transition:transform .25s ease, color .25s ease;
-}
-.music-fab:hover{transform:scale(1.1)}
-.music-fab:focus-visible{outline:2px solid var(--rose); outline-offset:3px}
-.music-fab.playing{color:var(--rose)}
-.music-fab.muted::after{
-  content:''; position:absolute;
-  left:11px; right:11px; top:50%; height:1.5px;
-  background:currentColor;
-  transform:rotate(-40deg);
+
+main{
+  max-width:620px;
+  margin:0 auto;
+  padding:0 clamp(28px, 9vw, 56px);
 }
 
+section{
+  min-height:auto;
+  padding:clamp(48px,9vh,84px) 0;
+}
 
 /* --------------- type roles --------------- */
 .eyebrow{
@@ -312,11 +311,6 @@ body{
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:0;
-  background:rgba(251,244,232,.72);
-  border:1px solid rgba(169,132,60,.5);
-  border-radius:16px;
-  padding:30px 10px;
-  box-shadow:0 10px 28px -22px rgba(90,66,49,.4);
 }
 .day-cell{padding:0 18px}
 .day-cell + .day-cell{border-left:var(--hairline)}
@@ -326,9 +320,8 @@ body{
 }
 .day-cell .big{
   font-family:'Cormorant Garamond',serif;
-  font-size:clamp(1.4rem, 5vw, 1.8rem);
-  font-weight:600;
-  color:var(--rose);
+  font-size:clamp(1.2rem, 4vw, 1.5rem);
+  font-weight:500;
   line-height:1.35;
 }
 .day-cell .note{
@@ -336,7 +329,7 @@ body{
   font-family:'Cormorant Garamond',serif; color:rgba(90,66,49,.8);
 }
 @media (max-width:430px){
-  .day-grid{grid-template-columns:1fr; gap:28px; padding:28px 14px}
+  .day-grid{grid-template-columns:1fr; gap:28px}
   .day-cell + .day-cell{border-left:none; border-top:var(--hairline); padding-top:28px}
 }
 
@@ -436,17 +429,61 @@ body{
   .scroll-hint{animation:none}
   html{scroll-behavior:auto}
 }
+
+/* ---------- highlighted event date & time ---------- */
+#dateText,
+#timeText {
+  position: relative;
+  display: inline-block;
+  color: var(--rose);
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600;
+  letter-spacing: .045em;
+  text-shadow: 0 1px 0 rgba(251,244,232,.9);
+}
+
+#dateText {
+  font-size: clamp(1.45rem, 5.2vw, 2.15rem);
+  line-height: 1.18;
+  padding: .18em .55em;
+  border-top: 1px solid var(--gold-soft);
+  border-bottom: 1px solid var(--gold-soft);
+}
+
+#timeText {
+  margin-top: .42em;
+  font-size: clamp(1.3rem, 4.8vw, 1.9rem);
+  line-height: 1.15;
+  padding: .12em .7em .16em;
+  color: var(--ink);
+}
+
+#dateText::before,
+#dateText::after {
+  content: "✦";
+  color: var(--gold);
+  font-size: .48em;
+  vertical-align: middle;
+  margin: 0 .55em;
+}
+
+#timeText::before {
+  content: "TIME";
+  display: block;
+  color: var(--gold);
+  font-family: 'Jost', sans-serif;
+  font-size: .38em;
+  font-weight: 500;
+  letter-spacing: .28em;
+  margin-bottom: .22em;
+}
+
 </style>
 </head>
 <body>
 
 <div class="backdrop" id="backdrop" aria-hidden="true"><div class="backdrop-img"></div></div>
 <div class="petal-layer" id="petalLayer" aria-hidden="true"></div>
-
-<audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
-<button class="music-fab muted" id="musicFab" type="button" title="Play music" aria-label="Toggle background music">♪</button>
-
-
 <main>
 
   <!-- HERO -->
@@ -644,52 +681,6 @@ function petalBurst(x, y) {
 document.querySelectorAll('.flower-sep, .divider').forEach(el =>
   el.addEventListener('click', e => petalBurst(e.clientX, e.clientY))
 );
-
-/* ---- background music: starts softly on first touch, ♪ button mutes ---- */
-const music = document.getElementById('bgMusic');
-const musicFab = document.getElementById('musicFab');
-let musicOn = false, musicStarted = false, fadeTimer = null;
-
-function musicSync() {
-  musicFab.classList.toggle('playing', musicOn);
-  musicFab.classList.toggle('muted', !musicOn);
-  musicFab.title = musicOn ? 'Mute music' : 'Play music';
-}
-function musicFade(target, done) {
-  clearInterval(fadeTimer);
-  fadeTimer = setInterval(() => {
-    const v = music.volume;
-    if (Math.abs(v - target) < 0.05) {
-      music.volume = target; clearInterval(fadeTimer);
-      if (done) done();
-    } else {
-      music.volume = v + (target > v ? 0.05 : -0.05);
-    }
-  }, 90);
-}
-function musicPlay() {
-  music.play().then(() => {
-    musicOn = true; musicStarted = true; musicSync();
-    musicFade(0.55);
-  }).catch(() => { musicOn = false; musicSync(); });
-}
-function musicStop() {
-  musicOn = false; musicSync();
-  musicFade(0, () => music.pause());
-}
-musicFab.addEventListener('click', (e) => {
-  e.stopPropagation();
-  if (musicOn) musicStop(); else musicPlay();
-});
-/* browsers only allow sound after a user gesture — begin on the first touch */
-function musicFirstGesture() {
-  removeEventListener('pointerdown', musicFirstGesture);
-  removeEventListener('keydown', musicFirstGesture);
-  if (!musicStarted) { music.volume = 0; musicPlay(); }
-}
-addEventListener('pointerdown', musicFirstGesture);
-addEventListener('keydown', musicFirstGesture);
-
 
 </script>
 </body>
